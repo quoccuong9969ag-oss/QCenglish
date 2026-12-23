@@ -8,6 +8,8 @@ export class FakeGitHub {
   token = 'ma-thu';
   offline = false;
   puts = 0;
+  /** Giữ mọi lần ghi lại cho tới khi lời hứa này xong. */
+  hold: Promise<void> | null = null;
   /** Chạy ngay trước khi xử lý một lần ghi, để chen dữ liệu của máy khác vào. */
   beforePut: ((path: string) => void) | null = null;
   expires: string | null = null;

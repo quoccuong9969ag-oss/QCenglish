@@ -71,6 +71,24 @@ test.describe('kết nối và sao lưu', () => {
     await ready(page);
     expect(await page.content()).not.toContain('ma-thu');
   });
+  test('đổi thêm lúc đang đồng bộ rồi bấm Đồng bộ ngay thì thay đổi mới cũng được gửi', async ({ page, hub }) => {
+    await connect(page);
+    await ready(page);
+    let release = () => {};
+    hub.hold = new Promise<void>((ok) => (release = ok));
+    const perDay = page.getByLabel('Từ mới mỗi ngày');
+    const sending = page.waitForRequest((r) => r.method() === 'PUT');
+    await perDay.fill('11');
+    await perDay.press('Tab');
+    await page.getByRole('button', { name: 'Đồng bộ ngay' }).click();
+    await sending;
+    await perDay.fill('12');
+    await perDay.press('Tab');
+    await page.getByRole('button', { name: 'Đồng bộ ngay' }).click();
+    release();
+    await ready(page);
+    expect(hub.json<Record<string, unknown>>('settings.json').newPerDay).toMatchObject({ v: 12 });
+  });
   test('sao lưu rồi khôi phục trên máy trống cho dữ liệu giống hệt', async ({ page, hub, browser }) => {
     await connect(page);
     await ready(page);

@@ -28,6 +28,7 @@ export class App extends EventTarget {
   session!: Session;
   sync: SyncState = { state: 'off', text: '', pending: 0 };
   private running: Promise<void> | null = null;
+  private again = false;
 
   async open(): Promise<void> {
     this.db = await openLocal();
@@ -160,11 +161,18 @@ export class App extends EventTarget {
     this.dispatchEvent(new Event('sync'));
   }
 
-  /** Gửi và nhận. Gọi lúc đang chạy thì chờ lần đang chạy. */
+  /** Gửi và nhận. Gọi lúc đang chạy thì chạy thêm lượt nữa, để thay đổi mới cũng được gửi. */
   syncNow(): Promise<void> {
     if (!this.conn) return Promise.resolve();
-    this.running ??= this.runSync().finally(() => (this.running = null));
+    if (this.running) this.again = true;
+    else this.running = this.syncAll().finally(() => (this.running = null));
     return this.running;
+  }
+  private async syncAll(): Promise<void> {
+    do {
+      this.again = false;
+      await this.runSync();
+    } while (this.again && this.conn && this.sync.state === 'ok' && this.sync.pending);
   }
 
   private async runSync(): Promise<void> {

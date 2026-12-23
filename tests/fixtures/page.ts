@@ -42,6 +42,7 @@ export async function plug(ctx: BrowserContext, hub: FakeGitHub): Promise<void> 
     const q = route.request();
     const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*, authorization, x-github-api-version', 'access-control-allow-methods': 'GET, PUT', 'access-control-expose-headers': '*' };
     if (q.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+    if (q.method() === 'PUT') await hub.hold;
     const r = hub.handle(q.method(), q.url(), q.headers().authorization, q.headers().accept ?? '', q.postData());
     return route.fulfill({ status: r.status, body: r.body, headers: { ...cors, 'content-type': r.type, ...r.headers } });
   });
