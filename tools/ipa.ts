@@ -14,6 +14,8 @@ export function toIpa(arpabet: string): string {
     if (stress === '0' || vowels.length === 1) continue;
     // Từ điển thường không ghi trọng âm phụ ngay cạnh trọng âm chính.
     if (stress === '2' && [k - 1, k + 1].some((j) => p[vowels[j]]?.endsWith('1'))) continue;
+    // CMU hay ghi trọng âm phụ cho đuôi -y (ability), từ điển thì không.
+    if (p[i] === 'IY2' && i === p.length - 1) continue;
     // Phụ âm đầu âm tiết dài nhất mà tiếng Anh cho phép.
     const from = k ? vowels[k - 1] + 1 : 0;
     let at = i;
@@ -33,7 +35,8 @@ export function toIpa(arpabet: string): string {
     const s = isV(x) ? (x === 'AH0' ? 'ə' : x === 'ER0' ? 'ər' : V[base]) : C[base];
     if (!s) throw new Error(`Âm lạ: ${x}`);
     return (mark.get(i) ?? '') + s;
-  }).join('');
+    // r nối sang âm tiết có trọng âm: around là əˈraʊnd, không phải ərˈaʊnd.
+  }).join('').replace(/ər([ˈˌ])(?=[ɑæʌɔaɛɜeɪioʊu])/g, 'ə$1r');
 }
 
 export function lookup(dict: Record<string, string>, phrase: string): string {

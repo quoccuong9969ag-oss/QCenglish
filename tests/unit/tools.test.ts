@@ -45,6 +45,8 @@ describe('phiên âm và lời thoại', () => {
   it('ARPABET sang IPA', () => {
     expect(toIpa('B UH1 K')).toBe('bʊk');
     expect(toIpa('B AH0 N AE1 N AH0')).toBe('bəˈnænə');
+    expect(toIpa('ER0 AW1 N D')).toBe('əˈraʊnd');
+    expect(toIpa('AH0 B IH1 L AH0 T IY2')).toBe('əˈbɪləti');
     expect(toIpa('IH2 N K R IY1 S')).toBe('ɪnˈkris');
     expect(toIpa('EH1 K S T R AH0')).toBe('ˈɛkstrə');
   });
