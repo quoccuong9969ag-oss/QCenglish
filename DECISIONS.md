@@ -11,3 +11,4 @@
 - PDF.js dùng bản `legacy` để chạy được trên Safari cũ hơn.
 - So bài chép: sai một từ tính nhẹ hơn thiếu cộng thừa, và không bỏ qua từ đúng để giảm số lỗi.
 - Khi thi cả đề, sang Reading rồi thì Listening khóa, như thi thật.
+- Phiên âm lấy từ từ điển CMU đổi sang IPA; khoảng 90 từ có nhiều cách đọc (lead, wind, close…) được ghi tay ở cột cuối của file nghĩa.

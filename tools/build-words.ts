@@ -45,6 +45,7 @@ export async function readLists(pdf3000: string, pdf5000: string): Promise<Omit<
     const entries = joinLines((await pdfLines(file)).flat()).map(parseEntry);
     if (entries.length !== want) throw new Error(`${file}: đọc được ${entries.length} mục, cần ${want}`);
     for (const e of entries) {
+      e.w = e.w.replaceAll('’', "'").replace('™', '');
       const s = slug(e.w);
       const n = (seen.get(s) ?? 0) + 1;
       seen.set(s, n);

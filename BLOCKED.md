@@ -1,3 +1,4 @@
 # Đang bị chặn
 
-Không có mục nào.
+- Kiểm thử ghi vào kho dữ liệu thật: máy đám mây không cho gọi API ghi file của GitHub. Đã thử đọc từ kho thật và đạt; phần ghi mới chỉ thử với máy chủ GitHub giả.
+- Mở trang thật từ máy đám mây: mạng ở đó chặn `github.io`. GitHub báo đã đưa trang lên thành công; cùng bản dựng đó đã qua kiểm thử trên Chromium, Firefox và WebKit.
