@@ -1,4 +1,8 @@
 import { expect, test as base, type BrowserContext, type Page } from '@playwright/test';
+import { existsSync, readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { extname } from 'node:path';
 import { FakeGitHub } from './fake-github';
 import { range, word } from './data';
 
@@ -43,14 +47,34 @@ export async function plug(ctx: BrowserContext, hub: FakeGitHub): Promise<void> 
   });
 }
 
+const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
+
+/** Máy chủ riêng cho một kiểm thử, để tắt được giữa chừng. */
+export async function serveDist(): Promise<{ url: string; close(): Promise<void> }> {
+  const server = createServer((req, res) => {
+    const path = new URL(req.url!, 'http://x').pathname.replace('/QCenglish/', '') || 'index.html';
+    const file = `dist/${path}`;
+    if (path.includes('..') || !existsSync(file)) return void res.writeHead(404).end();
+    res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', vary: 'Origin' }).end(readFileSync(file));
+  });
+  await new Promise<void>((ok) => server.listen(0, 'localhost', ok));
+  return {
+    url: `http://localhost:${(server.address() as AddressInfo).port}/QCenglish/`,
+    close: () => new Promise<void>((ok) => {
+      server.close(() => ok());
+      server.closeAllConnections();
+    }),
+  };
+}
+
 /** Mở một màn hình và đợi nó vẽ xong. */
-export async function open(page: Page, hash: string): Promise<void> {
-  await page.goto(hash);
+export async function open(page: Page, hash: string, base = ''): Promise<void> {
+  await page.goto(base + hash);
   await expect(page.locator(`main[data-at="${hash}"]`)).toBeAttached();
 }
 
-export async function connect(page: Page, device = 'may-thu', token = 'ma-thu'): Promise<void> {
-  await open(page, '#/cai-dat');
+export async function connect(page: Page, device = 'may-thu', token = 'ma-thu', base = ''): Promise<void> {
+  await open(page, '#/cai-dat', base);
   await page.getByLabel('Mã truy cập GitHub').fill(token);
   await page.getByLabel('Kho dữ liệu').fill('chu/kho');
   await page.getByLabel('Tên thiết bị').fill(device);

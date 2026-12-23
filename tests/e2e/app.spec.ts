@@ -1,7 +1,7 @@
 import { parseLog } from '../../src/core/log';
 import type { Exam } from '../../src/core/exam';
 import { exam, range, word } from '../fixtures/data';
-import { connect, expect, FakeGitHub, makePdf, open, plug, ready, test } from '../fixtures/page';
+import { connect, expect, FakeGitHub, makePdf, open, plug, ready, serveDist, test } from '../fixtures/page';
 import type { Page } from '@playwright/test';
 
 const SCREENS = ['hom-nay', 'tu-vung', 'phong-thi', 'nghe-chep', 'thong-ke', 'cai-dat'];
@@ -364,19 +364,21 @@ test.describe('nghe chép', () => {
 
 test.describe('mất mạng', () => {
   test.use({ serviceWorkers: 'allow' });
-  test('mở lại trang khi mất mạng vẫn học được', async ({ page, context, hub, browserName }) => {
-    test.skip(browserName === 'webkit', 'Playwright không giả lập được mất mạng cho service worker trên WebKit');
-    await connect(page);
+  // Tắt hẳn máy chủ thay vì giả lập mất mạng, vì Firefox và WebKit không giả lập được cho service worker.
+  test('mở lại trang khi mất mạng vẫn học được', async ({ page, hub }) => {
+    const site = await serveDist();
+    await page.goto(site.url);
+    await connect(page, 'may-thu', 'ma-thu', site.url);
     await ready(page);
     await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
     hub.offline = true;
-    await context.setOffline(true);
+    await site.close();
     await page.reload();
     for (const s of SCREENS) {
-      await open(page, `#/${s}`);
+      await open(page, `#/${s}`, site.url);
       await expect(page.locator('.view h1').first()).toBeAttached();
     }
-    await open(page, '#/hom-nay');
+    await open(page, '#/hom-nay', site.url);
     await expect(card(page)).toHaveText('tu1');
     const cached = await page.evaluate(async () => (await Promise.all((await caches.keys()).map(async (k) => (await (await caches.open(k)).keys()).map((r) => r.url)))).flat());
     expect(cached.filter((u) => !u.startsWith(new URL(page.url()).origin))).toEqual([]);
