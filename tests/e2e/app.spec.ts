@@ -370,8 +370,15 @@ test.describe('mất mạng', () => {
     await page.goto(site.url);
     await connect(page, 'may-thu', 'ma-thu', site.url);
     await ready(page);
-    await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+    // WebKit không cho giả lập GitHub khi service worker đã chạy, nên chỉ bật nó sau khi đã có dữ liệu.
+    site.worker = true;
     hub.offline = true;
+    await page.addInitScript(() => {
+      const real = window.fetch;
+      window.fetch = (...a) => (String(a[0]).includes('api.github.com') ? Promise.reject(new TypeError('mất mạng')) : real(...a));
+    });
+    await page.reload();
+    await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
     await site.close();
     await page.reload();
     for (const s of SCREENS) {

@@ -50,21 +50,21 @@ export async function plug(ctx: BrowserContext, hub: FakeGitHub): Promise<void> 
 const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 
 /** Máy chủ riêng cho một kiểm thử, để tắt được giữa chừng. */
-export async function serveDist(): Promise<{ url: string; close(): Promise<void> }> {
+export async function serveDist(): Promise<{ url: string; worker: boolean; close(): Promise<void> }> {
+  const site = { url: '', worker: false, close: () => Promise.resolve() };
   const server = createServer((req, res) => {
     const path = new URL(req.url!, 'http://x').pathname.replace('/QCenglish/', '') || 'index.html';
     const file = `dist/${path}`;
-    if (path.includes('..') || !existsSync(file)) return void res.writeHead(404).end();
+    if (path.includes('..') || !existsSync(file) || (path === 'sw.js' && !site.worker)) return void res.writeHead(404).end();
     res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', vary: 'Origin' }).end(readFileSync(file));
   });
   await new Promise<void>((ok) => server.listen(0, 'localhost', ok));
-  return {
-    url: `http://localhost:${(server.address() as AddressInfo).port}/QCenglish/`,
-    close: () => new Promise<void>((ok) => {
-      server.close(() => ok());
-      server.closeAllConnections();
-    }),
-  };
+  site.url = `http://localhost:${(server.address() as AddressInfo).port}/QCenglish/`;
+  site.close = () => new Promise<void>((ok) => {
+    server.close(() => ok());
+    server.closeAllConnections();
+  });
+  return site;
 }
 
 /** Mở một màn hình và đợi nó vẽ xong. */
