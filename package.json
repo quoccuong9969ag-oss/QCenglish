@@ -1,0 +1,36 @@
+{
+  "name": "qcenglish",
+  "version": "0.7.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "check-leak": "node tools/check-leak.ts",
+    "check-size": "node tools/check-size.ts",
+    "check": "npm run check-leak && npm run build && npm run check-size && npm test && npm run e2e"
+  },
+  "dependencies": {
+    "@fontsource/be-vietnam-pro": "^5.3.1",
+    "fflate": "^0.8.4",
+    "idb": "^8.0.4",
+    "pdfjs-dist": "^6.5.438",
+    "ts-fsrs": "5.2.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66",
+    "@types/node": "^22.20.8",
+    "cmu-pronouncing-dictionary": "^3.0.0",
+    "fake-indexeddb": "^6.2.9",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

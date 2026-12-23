@@ -1,0 +1,5 @@
+# Việc của bạn
+
+- [ ] Tạo mã truy cập GitHub loại fine-grained tại https://github.com/settings/personal-access-tokens/new, chỉ chọn kho `QCenglish-data`, quyền Contents: Read and write, rồi dán vào Cài đặt trên từng thiết bị.
+- [ ] Nạp đề từ sách ETS đã mua: PDF, MP3, đáp án và bảng quy đổi điểm.
+- [ ] Đọc điều khoản sử dụng của Oxford cho hai danh sách từ.
