@@ -215,6 +215,7 @@ test('từ vựng: tìm, sửa nghĩa, sàng từ đã biết', async ({ page, h
 test.describe('phòng thi', () => {
   const sheet = (page: Page) => page.getByRole('button', { name: 'Phiếu trả lời' });
   async function answer(page: Page, q: number, c: string): Promise<void> {
+    await expect(page.locator('.split')).toBeVisible();
     if (await sheet(page).isVisible()) await sheet(page).click();
     await page.locator(`[data-q="${q}"] [data-c="${c}"]`).click();
   }
@@ -242,6 +243,7 @@ test.describe('phòng thi', () => {
     await expect(page.locator('.pdf-page')).toHaveCount(2);
     await expect(page.locator('.pdf-page canvas').first()).toBeVisible();
     await answer(page, 101, 'A');
+    await expect(page.locator('[data-q="101"] [data-c="A"]')).toHaveAttribute('aria-pressed', 'true');
     await page.reload();
     if (isMobile) await sheet(page).click();
     await expect(page.locator('[data-q="101"] [data-c="A"]')).toHaveAttribute('aria-pressed', 'true');

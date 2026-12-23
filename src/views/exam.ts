@@ -115,9 +115,9 @@ function room(app: App, root: HTMLElement, e: Exam, a: Attempt): View {
     if (!canAnswer(a, e, q, Date.now())) return toast(isListening(q) ? 'Phần Listening đã khóa.' : 'Phần Reading chưa mở.');
     if (a.ans[q] === c) delete a.ans[q];
     else a.ans[q] = c;
-    drawRow(q);
     drawCount();
-    void save();
+    // Ô chỉ đổi màu khi câu trả lời đã nằm trong máy.
+    void save().then(() => drawRow(q));
   }
   function drawRow(q: number): void {
     const el = rows.get(q)!;
